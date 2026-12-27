@@ -16,12 +16,14 @@ Use `scripts/search_messages.py` to query the local Messages database. The scrip
 
 ## Local learning
 
-Treat this as a self-learning skill only within these limits:
+The alias cache at `references/contact-aliases.json` stays on this Mac. Git ignores it. See `references/contact-aliases.example.json` for the format.
+
+On a fresh clone, the first name search reports the missing cache on stderr and checks Contacts. The script creates the cache after a single unambiguous match unless you use `--no-learn`. If the cache is corrupt, the search stops and leaves the file intact.
 
 - Resolve a contact name through the local Contacts app only when an explicitly requested search needs it.
-- Save only the confirmed name and its Messages phone/email handle in `references/contact-aliases.json`; never save message text, dates, conversation metadata, or Contacts unrelated to the query.
+- Save only the lookup name, confirmed contact name, phone or email handles, and time of the lookup. Never save message text, message dates, conversation metadata, or unrelated contacts.
 - Consult that local alias cache before opening Contacts, so repeat searches are faster. Keep the cache private to this skill and do not use it for background work.
-- If a name matches more than one Contact, ask the user to choose; do not learn an ambiguous mapping. Use `--no-learn` if the user asks not to retain a new mapping.
+- If a name matches more than one contact, ask the user to choose. Use `--no-learn` if the user asks not to retain a new mapping.
 
 ## Query
 

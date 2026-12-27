@@ -18,6 +18,9 @@ repos/
 # check-expo private OAuth/debugging secrets
 check-expo/secrets/
 
+# Local Messages contact names and handles
+/messages-search/references/contact-aliases.json
+
 # Codex installs and updates its bundled skills separately.
 .system/
 

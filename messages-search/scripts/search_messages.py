@@ -28,22 +28,33 @@ def looks_like_handle(value: str) -> bool:
     return "@" in value or sum(character.isdigit() for character in value) >= 3
 
 
-def load_aliases(path: Path) -> dict[str, dict[str, Any]]:
-    """Load the skill's small local cache without treating a missing file as an error."""
-    if not path.exists():
-        return {}
+def load_aliases(path: Path, *, report_missing: bool = True) -> dict[str, dict[str, Any]]:
+    """Treat only a missing cache as empty."""
     try:
-        aliases = json.loads(path.read_text())
-    except (OSError, json.JSONDecodeError) as error:
+        aliases = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        if report_missing:
+            print("Messages contact cache not found. Looking up the name in Contacts.", file=sys.stderr)
+        return {}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise RuntimeError(f"Cannot read the Messages contact cache: {path}") from error
-    if not isinstance(aliases, dict):
-        raise RuntimeError("Messages contact cache has an unexpected format.")
+    if not isinstance(aliases, dict) or not all(
+        key.strip()
+        and isinstance(entry, dict)
+        and isinstance(entry.get("name"), str)
+        and entry["name"].strip()
+        and isinstance(entry.get("handles"), list)
+        and entry["handles"]
+        and all(isinstance(handle, str) and handle.strip() for handle in entry["handles"])
+        for key, entry in aliases.items()
+    ):
+        raise RuntimeError(f"Messages contact cache has an unexpected format: {path}")
     return aliases
 
 
 def save_alias(path: Path, lookup_name: str, contact_name: str, handles: list[str]) -> None:
     """Persist only a confirmed contact name and its Messages handles for future searches."""
-    aliases = load_aliases(path)
+    aliases = load_aliases(path, report_missing=False)
     aliases[normalize_name(lookup_name)] = {
         "name": contact_name,
         "handles": sorted(set(handles)),
@@ -87,7 +98,7 @@ def lookup_contact(name: str) -> list[dict[str, Any]]:
         text=True,
     )
     if completed.returncode != 0:
-        raise RuntimeError("Contacts lookup was not permitted. Allow Contacts access or use Scarlett's phone/email handle.")
+        raise RuntimeError("Contacts lookup was not permitted. Allow Contacts access or use a phone number or email.")
     try:
         results = json.loads(completed.stdout)
     except json.JSONDecodeError as error:
@@ -104,8 +115,8 @@ def resolve_participant(arguments: argparse.Namespace) -> list[str]:
 
     aliases = load_aliases(arguments.alias_cache)
     cached = aliases.get(normalize_name(arguments.participant))
-    if isinstance(cached, dict) and isinstance(cached.get("handles"), list):
-        return [str(handle) for handle in cached["handles"] if handle]
+    if cached is not None:
+        return cached["handles"]
 
     candidates = lookup_contact(arguments.participant)
     candidates = [candidate for candidate in candidates if candidate.get("handles")]
@@ -116,7 +127,9 @@ def resolve_participant(arguments: argparse.Namespace) -> list[str]:
         raise RuntimeError(f"More than one Contact matches {arguments.participant!r}: {names}. Use a handle instead.")
 
     candidate = candidates[0]
-    handles = [str(handle) for handle in candidate["handles"] if handle]
+    handles = [handle for handle in candidate["handles"] if isinstance(handle, str) and handle.strip()]
+    if not handles:
+        raise RuntimeError("The matching contact has no usable phone number or email.")
     if not arguments.no_learn:
         save_alias(arguments.alias_cache, arguments.participant, str(candidate["name"]), handles)
     return handles
