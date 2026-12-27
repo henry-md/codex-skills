@@ -18,7 +18,7 @@ Use `scripts/search_messages.py` to query the local Messages database. The scrip
 
 The alias cache at `references/contact-aliases.json` stays on this Mac. Git ignores it. See `references/contact-aliases.example.json` for the format.
 
-On a fresh clone, the first name search reports the missing cache on stderr and checks Contacts. The script creates the cache after a single unambiguous match unless you use `--no-learn`. If the cache is corrupt, the search stops and leaves the file intact.
+On a fresh clone, the first name search reports the missing cache on stderr and checks Contacts. The script creates the cache after a single unambiguous match unless you use `--no-learn`. It warns on stderr and skips unrecognized handles. If the requested alias has no usable handles or the cache is corrupt, the search stops and leaves the file intact.
 
 - Resolve a contact name through the local Contacts app only when an explicitly requested search needs it.
 - Save only the lookup name, confirmed contact name, phone or email handles, and time of the lookup. Never save message text, message dates, conversation metadata, or unrelated contacts.

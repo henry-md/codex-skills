@@ -9,6 +9,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -46,14 +47,12 @@ def usable_handle(value: Any) -> bool:
     return phone is not None and looks_like_handle(phone[1])
 
 
-def load_aliases(path: Path, *, report_missing: bool = True) -> dict[str, dict[str, Any]]:
-    """Treat only a missing cache as empty."""
+def load_aliases(path: Path, *, for_update: bool = False) -> dict[str, dict[str, Any]]:
+    """Skip unusable handles on lookup but preserve them when learning another name."""
     try:
         aliases = json.loads(path.read_text(encoding="utf-8"))
-        # JSON escapes can decode to unpaired surrogates even in a valid UTF-8 file.
-        json.dumps(aliases, ensure_ascii=False).encode("utf-8")
     except FileNotFoundError:
-        if report_missing:
+        if not for_update:
             print("Messages contact cache not found. Looking up the name in Contacts.", file=sys.stderr)
         return {}
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
@@ -65,30 +64,46 @@ def load_aliases(path: Path, *, report_missing: bool = True) -> dict[str, dict[s
         and entry["name"].strip()
         and isinstance(entry.get("handles"), list)
         and entry["handles"]
-        and all(usable_handle(handle) for handle in entry["handles"])
         for key, entry in aliases.items()
     ):
         raise RuntimeError(f"Messages contact cache has an unexpected format: {path}")
+    for key, entry in aliases.items():
+        # Escaped surrogates in metadata are corruption. Check handles individually.
+        try:
+            json.dumps([key, dict(entry, handles=None)], ensure_ascii=False).encode("utf-8")
+        except UnicodeEncodeError as error:
+            raise RuntimeError(f"Cannot read the Messages contact cache: {path}") from error
+        if for_update:
+            continue
+        handles = [handle for handle in entry["handles"] if usable_handle(handle)]
+        if len(handles) != len(entry["handles"]):
+            print("Warning: Skipping unusable handles in the Messages contact cache.", file=sys.stderr)
+            entry["handles"] = handles
     return aliases
 
 
 def save_alias(path: Path, lookup_name: str, contact_name: str, handles: list[str]) -> None:
     """Persist only a confirmed contact name and its Messages handles for future searches."""
-    aliases = load_aliases(path, report_missing=False)
+    aliases = load_aliases(path, for_update=True)
     aliases[normalize_name(lookup_name)] = {
         "name": contact_name,
         "handles": sorted(set(handles)),
         "learned_at": dt.datetime.now(tz=dt.timezone.utc).replace(microsecond=0).isoformat(),
     }
     try:
-        payload = (json.dumps(aliases, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        json.dumps([lookup_name, contact_name, handles], ensure_ascii=False).encode("utf-8")
     except UnicodeEncodeError as error:
         raise RuntimeError("Cannot save invalid Unicode in the Messages contact cache.") from error
     path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(descriptor, "wb") as cache_file:
-        cache_file.write(payload)
-    path.chmod(0o600)
+    # Preserve any escaped surrogates in previously saved, unusable handles.
+    payload = json.dumps(aliases, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    cache_file = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    try:
+        with cache_file:
+            cache_file.write(payload.encode("utf-8", "backslashreplace"))
+        os.replace(cache_file.name, path)
+    finally:
+        Path(cache_file.name).unlink(missing_ok=True)
 
 
 def lookup_contact(name: str) -> list[dict[str, Any]]:
@@ -141,6 +156,8 @@ def resolve_participant(arguments: argparse.Namespace) -> list[str]:
     aliases = load_aliases(arguments.alias_cache)
     cached = aliases.get(normalize_name(arguments.participant))
     if cached is not None:
+        if not cached["handles"]:
+            raise RuntimeError("The Messages contact cache has no usable handles for this name.")
         return cached["handles"]
 
     candidates = lookup_contact(arguments.participant)
