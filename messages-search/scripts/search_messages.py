@@ -5,6 +5,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -28,15 +29,26 @@ def looks_like_handle(value: str) -> bool:
     return "@" in value or sum(character.isdigit() for character in value) >= 3
 
 
+def usable_handle(value: Any) -> bool:
+    """Accept phone numbers and email addresses from Contacts or the cache."""
+    if not isinstance(value, str) or re.search(r"[\x00\ud800-\udfff]", value):
+        return False
+    if "@" in value:
+        return re.fullmatch(r"[^\s@]+@[^\s@]+", value) is not None
+    return re.fullmatch(r"[+()\d.\s-]+", value) is not None and looks_like_handle(value)
+
+
 def load_aliases(path: Path, *, report_missing: bool = True) -> dict[str, dict[str, Any]]:
     """Treat only a missing cache as empty."""
     try:
         aliases = json.loads(path.read_text(encoding="utf-8"))
+        # JSON escapes can decode to unpaired surrogates even in a valid UTF-8 file.
+        json.dumps(aliases, ensure_ascii=False).encode("utf-8")
     except FileNotFoundError:
         if report_missing:
             print("Messages contact cache not found. Looking up the name in Contacts.", file=sys.stderr)
         return {}
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise RuntimeError(f"Cannot read the Messages contact cache: {path}") from error
     if not isinstance(aliases, dict) or not all(
         key.strip()
@@ -45,7 +57,7 @@ def load_aliases(path: Path, *, report_missing: bool = True) -> dict[str, dict[s
         and entry["name"].strip()
         and isinstance(entry.get("handles"), list)
         and entry["handles"]
-        and all(isinstance(handle, str) and handle.strip() for handle in entry["handles"])
+        and all(usable_handle(handle) for handle in entry["handles"])
         for key, entry in aliases.items()
     ):
         raise RuntimeError(f"Messages contact cache has an unexpected format: {path}")
@@ -60,11 +72,14 @@ def save_alias(path: Path, lookup_name: str, contact_name: str, handles: list[st
         "handles": sorted(set(handles)),
         "learned_at": dt.datetime.now(tz=dt.timezone.utc).replace(microsecond=0).isoformat(),
     }
+    try:
+        payload = (json.dumps(aliases, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    except UnicodeEncodeError as error:
+        raise RuntimeError("Cannot save invalid Unicode in the Messages contact cache.") from error
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(descriptor, "w") as cache_file:
-        json.dump(aliases, cache_file, ensure_ascii=False, indent=2, sort_keys=True)
-        cache_file.write("\n")
+    with os.fdopen(descriptor, "wb") as cache_file:
+        cache_file.write(payload)
     path.chmod(0o600)
 
 
@@ -108,8 +123,10 @@ def lookup_contact(name: str) -> list[dict[str, Any]]:
 
 def resolve_participant(arguments: argparse.Namespace) -> list[str]:
     """Resolve a named person from the cache or Contacts, learning only unambiguous matches."""
-    if not arguments.participant:
+    if arguments.participant is None:
         return []
+    if not arguments.participant.strip():
+        raise RuntimeError("--participant cannot be blank.")
     if looks_like_handle(arguments.participant):
         return [arguments.participant]
 
@@ -127,11 +144,13 @@ def resolve_participant(arguments: argparse.Namespace) -> list[str]:
         raise RuntimeError(f"More than one Contact matches {arguments.participant!r}: {names}. Use a handle instead.")
 
     candidate = candidates[0]
-    handles = [handle for handle in candidate["handles"] if isinstance(handle, str) and handle.strip()]
+    handles = [handle for handle in candidate["handles"] if usable_handle(handle)]
     if not handles:
         raise RuntimeError("The matching contact has no usable phone number or email.")
+    if not isinstance(candidate.get("name"), str) or not candidate["name"].strip():
+        raise RuntimeError("The matching contact has no usable name.")
     if not arguments.no_learn:
-        save_alias(arguments.alias_cache, arguments.participant, str(candidate["name"]), handles)
+        save_alias(arguments.alias_cache, arguments.participant, candidate["name"], handles)
     return handles
 
 
@@ -202,8 +221,9 @@ def make_query(arguments: argparse.Namespace) -> tuple[str, list[Any]]:
         parameters.append(f"%{arguments.contains}%")
 
     if arguments.participant_handles:
-        direct_matches = " OR ".join("lower(coalesce(h.id, '')) LIKE lower(?)" for _ in arguments.participant_handles)
-        group_matches = " OR ".join("lower(participant_handle.id) LIKE lower(?)" for _ in arguments.participant_handles)
+        # Match literal substrings, including percent signs and underscores in addresses.
+        direct_matches = " OR ".join("instr(lower(h.id), lower(?)) > 0" for _ in arguments.participant_handles)
+        group_matches = " OR ".join("instr(lower(participant_handle.id), lower(?)) > 0" for _ in arguments.participant_handles)
         clauses.append(
             f"""(
                 {direct_matches}
@@ -217,9 +237,8 @@ def make_query(arguments: argparse.Namespace) -> tuple[str, list[Any]]:
                 )
             )"""
         )
-        wildcard_handles = [f"%{handle}%" for handle in arguments.participant_handles]
-        parameters.extend(wildcard_handles)
-        parameters.extend(wildcard_handles)
+        parameters.extend(arguments.participant_handles)
+        parameters.extend(arguments.participant_handles)
 
     end_day = arguments.before or dt.date.today()
     start_day = arguments.after or (end_day - dt.timedelta(days=arguments.days - 1))
