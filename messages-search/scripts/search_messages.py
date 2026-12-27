@@ -35,7 +35,15 @@ def usable_handle(value: Any) -> bool:
         return False
     if "@" in value:
         return re.fullmatch(r"[^\s@]+@[^\s@]+", value) is not None
-    return re.fullmatch(r"[+()\d.\s-]+", value) is not None and looks_like_handle(value)
+    # Contacts can include nonbreaking hyphens and dialing instructions.
+    # Count only digits in the main number when checking the minimum length.
+    phone = re.fullmatch(
+        r"([+()\d.\s\u2010\u2011-]+)"
+        r"(?:(?:[,;]+|x|ext\.?|extension|#|;ext=)\s*\d+(?:[,;]+\s*\d+)*\s*)?",
+        value,
+        re.IGNORECASE,
+    )
+    return phone is not None and looks_like_handle(phone[1])
 
 
 def load_aliases(path: Path, *, report_missing: bool = True) -> dict[str, dict[str, Any]]:
