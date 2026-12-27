@@ -20,6 +20,7 @@ check-expo/secrets/
 
 # Local Messages contact names and handles
 /messages-search/references/contact-aliases.json
+/messages-search/references/contact-aliases.json.tmp-*
 
 # Codex installs and updates its bundled skills separately.
 .system/

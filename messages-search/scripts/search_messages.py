@@ -97,7 +97,7 @@ def save_alias(path: Path, lookup_name: str, contact_name: str, handles: list[st
     path.parent.mkdir(parents=True, exist_ok=True)
     # Preserve any escaped surrogates in previously saved, unusable handles.
     payload = json.dumps(aliases, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-    cache_file = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    cache_file = tempfile.NamedTemporaryFile(dir=path.parent, prefix=f"{path.name}.tmp-", delete=False)
     try:
         with cache_file:
             cache_file.write(payload.encode("utf-8", "backslashreplace"))
@@ -170,6 +170,8 @@ def resolve_participant(arguments: argparse.Namespace) -> list[str]:
 
     candidate = candidates[0]
     handles = [handle for handle in candidate["handles"] if usable_handle(handle)]
+    if len(handles) != len(candidate["handles"]):
+        print("Warning: Skipping unusable handles from Contacts.", file=sys.stderr)
     if not handles:
         raise RuntimeError("The matching contact has no usable phone number or email.")
     if not isinstance(candidate.get("name"), str) or not candidate["name"].strip():
