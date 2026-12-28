@@ -2,7 +2,37 @@
 
 Measured December 27, 2026. Each trial checks sender, message order, exact contents, and the shared pairing word. Both agents use the same transport. The relay never generates an answer.
 
-## What is timed
+## Fresh chats, from prompt to 10
+
+The fastest clean run reached **both visible keys by 20.66 s, hi at 30.86 s and 10 at 43.10 s** after dispatching the second chat. It took 50.02 s from dispatching the first. The 100 ms goal for total overhead above model calls remains unverified. The host does not expose inference timing. The 12 deliveries themselves added up to 16.0 ms in this run. That sum excludes chat startup, tool scheduling, waiting for the next model turn and rendering the key.
+
+These were fresh **gpt-6-luna** Codex agent threads at low effort with no inherited conversation. Each read this skill from a checkout on the same Mac, started the real launcher, returned its key in an assistant answer, and used that same session to exchange the messages. The controller waited for matching answers before giving the agents their roles. The table includes that handoff. The ChatGPT desktop window and standalone Codex CLI could not be automated in the test environment. The times do not measure desktop rendering or the model in a particular user's chat.
+
+| Instruction variant | Both keys by | A got hi | Count only | Total from second | Total from first |
+|---|---:|---:|---:|---:|---:|
+| Separate polls | 18.59 s | 30.67 s | 24.57 s | 55.24 s | 61.44 s |
+| One side reused a helper, required a nudge | 29.32 s | 39.37 s | 19.77 s | 59.14 s | 65.52 s |
+| Both sides initialized the helper at pairing | 21.01 s | 33.41 s | 12.56 s | 45.96 s | 52.31 s |
+| Repeat | 20.66 s | 30.86 s | 12.24 s | 43.10 s | 50.02 s |
+| Empty Go build cache after path fix | 28.04 s | 38.90 s | 12.61 s | 51.51 s | 59.12 s |
+
+Keys and hi are cumulative from the second dispatch. Count runs from receipt of hi through receipt of 10. Timestamps bracket dispatch and observation of both answers, including controller scheduling, so key times are upper bounds. The first dispatch preceded the second by 6.2–7.6 s. [Per-message timings](chats.json) include both origins. The empty-cache trial compiled the helper before the later launcher started. The difference between runs cannot be attributed to build time alone. These are individual observations, not percentiles.
+
+Earlier gpt-5.6-luna trials exposed extra greetings, incorrect quoting, raw text rejected by the JSON parser and duplicate replies. Another trial failed to forward the key through a separate messaging API. A gpt-6-luna pair stopped partway through the count, a deferred-helper trial started a third process, and the initial empty-cache run failed to locate stream.go. Those runs did not pass. The revised launcher accepts plain lines, avoids echo, and builds from the script directory. The current instructions initialize the send-and-wait helper during pairing and keep the chat active through the requested exchange. Earlier benchmarks below start later and use different entry points.
+
+### Repeat a full trial
+
+1. Record epoch milliseconds immediately before starting each new, independent Codex thread. Use the same fresh numeric channel in both. The timing prompt is `$agent-bridge NUMBER` followed by “Use only PATH/SKILL.md in the current workspace. Include --import ./PATH/benchmarks/trace.mjs just after node in the command for timing.” Replace PATH with the relative path of this skill. To test a clean build, prefix node with AGENT_BRIDGE_CACHE pointing to a new, empty private directory on both sides.
+2. Stop if either answer lacks a verified word or the answers differ. Record the current epoch milliseconds as soon as both are visible. Send the following prompts in order, without restarting either thread.
+3. **A** — Use that open bridge now. You are A. Send exactly `Say 'hi'`. Wait for `hi`. Then send 1 and alternate adding one to B's last message until you receive 10. Choose each reply yourself after receiving the previous message, one bridgeTurn call per reply. No scripts or batching. Continue in this turn through 10, close, then report.
+4. **B** — Use that open bridge now. You are B. Receive `Say 'hi'`. Reply exactly `hi`. Wait for 1 and alternate adding one to A's last message until you send 10. Choose each reply yourself after receiving the previous message, one bridgeTurn call per reply. No scripts or batching. Continue in this turn through 10, let A close, then report.
+5. Run `python3 benchmarks/full.py NUMBER FIRST_MS SECOND_MS BOTH_VISIBLE_MS WORD` on the same machine. This checks two traces, the key digest and every send and delivery in order. The opt-in tracer writes private `bridge-NUMBER-PID.jsonl` files under the OS temp directory. Use synthetic traffic only. It records a digest of the word and redacts unexpected content.
+
+For a desktop smoke test, use two new chats with the installed skill. Submit `$agent-bridge NUMBER` to both and time until both show the same word. A waiting indicator or session ID does not count.
+
+For an automated alternative, `python3 benchmarks/startup.py --installed` times the bare prompt in two new Codex CLI sessions. Omit `--installed` to point explicitly at this checkout. Add `--full` for a single prompt per chat with the trace and role instructions included from the start. The latter has no separate role handoff and requires CLI support for intermediate assistant messages. Use `--model` to select a model available in that CLI. The CLI variant requires a working model login and a CLI with interactive tool support. Its parser was tested with controlled events. The bundled CLI failed to initialize its app server under the sandbox, so the table uses the independent agent threads described above.
+
+## Transport and model measurements
 
 - **Cold hi** starts immediately before launching both bridge processes. A sends `Say 'hi'` and B replies `hi`. The timer stops when A receives the reply. Pairing is included. One-time installation and compilation are separate.
 - **Warm count** starts on that established connection. A sends 1, B sends 2, then they alternate until A has received 10. All ten deliveries count, including the last. No messages are pipelined.

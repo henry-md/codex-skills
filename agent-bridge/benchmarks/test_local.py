@@ -68,6 +68,57 @@ class LocalTests(unittest.TestCase):
             self.assertEqual(p.wait(timeout=2),0)
         self.assertNotEqual(old,self.pair('0004')[2])
 
+    def connect(self, who, *args, **env):
+        wd = self.root/who
+        wd.mkdir(exist_ok=True)
+        p = subprocess.Popen(['node', LAUNCHER.with_name('connect.mjs'), *args], cwd=wd,
+            env=dict(os.environ, CODEX_THREAD_ID='shared', CODEX_SANDBOX_NETWORK_DISABLED='1',
+                     AGENT_BRIDGE_DIR=str(self.root/'private'), **env),
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.procs.append(p)
+        return p
+
+    def test_empty_build_cache(self):
+        cache = self.root/'build'
+        peers = [self.connect(who, '773', AGENT_BRIDGE_CACHE=str(cache)) for who in 'AB']
+        keys = []
+        for p in peers:
+            self.assertTrue(select.select([p.stdout], [], [], 90)[0], 'build timeout')
+            keys.append(self.read(p)['secret_word'])
+        self.assertEqual(*keys)
+        self.assertTrue((cache/'bridge').is_file())
+
+    def test_chat_launcher_generated_channel_and_ordinary_text(self):
+        a = self.connect('A')
+        waiting = self.read(a)
+        self.assertTrue(waiting['waiting'] and waiting['channel'].isdecimal())
+        a.stdin.write(b'\n\n')
+        a.stdin.flush()
+        b = self.connect('B', 'local', waiting['channel'])
+        one, two = self.read(a), self.read(b)
+        self.assertTrue(one['verified'] and two['verified'])
+        self.assertEqual(one['route'], 'local')
+        self.assertEqual(one['secret_word'], two['secret_word'])
+        self.assertNotEqual(one['peer'], two['peer'])
+        third = self.connect('C', waiting['channel'])
+        self.assertNotEqual(third.wait(timeout=3), 0)
+        for i, word in enumerate(["Say 'hi'",'hi',*map(str,range(1,11))]):
+            tx, rx = (a, b) if i%2==0 else (b, a)
+            tx.stdin.write((word+'\n\n').encode())
+            tx.stdin.flush()
+            self.assertEqual(self.read(rx), {'text':word, 'from':(two,one)[i%2]['peer']})
+        self.send(a,'two\nlines')
+        self.assertEqual(self.read(b)['text'],'two\nlines')
+        a.stdin.write(b'{"close":true}\n')
+        a.stdin.flush()
+        self.assertTrue(self.read(b)['disconnected'])
+        for proc in a,b:
+            self.assertEqual(proc.wait(timeout=3),0)
+
+    def test_chat_launcher_errors(self):
+        for args in [('remote', '1'),('local', 'no'),('77', '88')]:
+            self.assertNotEqual(self.connect('A', *args).wait(timeout=3), 0)
+
     def test_concurrent_channels(self):
         a,b,_=self.pair('01')
         c,d,_=self.pair('1')

@@ -1,0 +1,443 @@
+{
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "clock": "milliseconds",
+  "environment": "fresh Codex agent threads on macOS, local transport",
+  "trials": [
+    {
+      "start_gap_ms": 6208,
+      "pair_from_second_ms": 12911,
+      "both_keys_from_second_ms": 18589,
+      "keys_to_first_send_ms": 6597,
+      "hi_from_second_ms": 30671,
+      "count_ms": 24565,
+      "total_from_first_ms": 61444,
+      "total_from_second_ms": 55236,
+      "delivery_sum_ms": 13.4015,
+      "steps": [
+        {
+          "sender": "A",
+          "text": "Say 'hi'",
+          "at_ms": 31396,
+          "delivery_ms": 1.971
+        },
+        {
+          "sender": "B",
+          "text": "hi",
+          "at_ms": 36879,
+          "delivery_ms": 0.8363
+        },
+        {
+          "sender": "A",
+          "text": "1",
+          "at_ms": 39456,
+          "delivery_ms": 1.4376
+        },
+        {
+          "sender": "B",
+          "text": "2",
+          "at_ms": 43488,
+          "delivery_ms": 1.6578
+        },
+        {
+          "sender": "A",
+          "text": "3",
+          "at_ms": 46450,
+          "delivery_ms": 1.3576
+        },
+        {
+          "sender": "B",
+          "text": "4",
+          "at_ms": 48401,
+          "delivery_ms": 1.0676
+        },
+        {
+          "sender": "A",
+          "text": "5",
+          "at_ms": 50576,
+          "delivery_ms": 0.9811
+        },
+        {
+          "sender": "B",
+          "text": "6",
+          "at_ms": 52777,
+          "delivery_ms": 0.657
+        },
+        {
+          "sender": "A",
+          "text": "7",
+          "at_ms": 55151,
+          "delivery_ms": 0.6051
+        },
+        {
+          "sender": "B",
+          "text": "8",
+          "at_ms": 57421,
+          "delivery_ms": 1.1584
+        },
+        {
+          "sender": "A",
+          "text": "9",
+          "at_ms": 59392,
+          "delivery_ms": 0.5868
+        },
+        {
+          "sender": "B",
+          "text": "10",
+          "at_ms": 61444,
+          "delivery_ms": 1.0852
+        }
+      ],
+      "version": "standalone polls",
+      "unassisted": true
+    },
+    {
+      "start_gap_ms": 6376,
+      "pair_from_second_ms": 11472,
+      "both_keys_from_second_ms": 29323,
+      "keys_to_first_send_ms": 5423,
+      "hi_from_second_ms": 39373,
+      "count_ms": 19770,
+      "total_from_first_ms": 65519,
+      "total_from_second_ms": 59143,
+      "delivery_sum_ms": 11.5184,
+      "steps": [
+        {
+          "sender": "A",
+          "text": "Say 'hi'",
+          "at_ms": 41123,
+          "delivery_ms": 1.3502
+        },
+        {
+          "sender": "B",
+          "text": "hi",
+          "at_ms": 45749,
+          "delivery_ms": 1.4471
+        },
+        {
+          "sender": "A",
+          "text": "1",
+          "at_ms": 49259,
+          "delivery_ms": 0.9478
+        },
+        {
+          "sender": "B",
+          "text": "2",
+          "at_ms": 50299,
+          "delivery_ms": 1.1482
+        },
+        {
+          "sender": "A",
+          "text": "3",
+          "at_ms": 52969,
+          "delivery_ms": 1.4155
+        },
+        {
+          "sender": "B",
+          "text": "4",
+          "at_ms": 53946,
+          "delivery_ms": 0.2301
+        },
+        {
+          "sender": "A",
+          "text": "5",
+          "at_ms": 56801,
+          "delivery_ms": 1.0402
+        },
+        {
+          "sender": "B",
+          "text": "6",
+          "at_ms": 57811,
+          "delivery_ms": 1.349
+        },
+        {
+          "sender": "A",
+          "text": "7",
+          "at_ms": 60184,
+          "delivery_ms": 0.5573
+        },
+        {
+          "sender": "B",
+          "text": "8",
+          "at_ms": 61337,
+          "delivery_ms": 0.7247
+        },
+        {
+          "sender": "A",
+          "text": "9",
+          "at_ms": 63716,
+          "delivery_ms": 0.3118
+        },
+        {
+          "sender": "B",
+          "text": "10",
+          "at_ms": 65519,
+          "delivery_ms": 0.9965
+        }
+      ],
+      "version": "partial helper, required manual nudge",
+      "unassisted": false
+    },
+    {
+      "start_gap_ms": 6343,
+      "pair_from_second_ms": 14437,
+      "both_keys_from_second_ms": 21013,
+      "keys_to_first_send_ms": 5861,
+      "hi_from_second_ms": 33406,
+      "count_ms": 12557,
+      "total_from_first_ms": 52306,
+      "total_from_second_ms": 45963,
+      "delivery_sum_ms": 11.7865,
+      "steps": [
+        {
+          "sender": "A",
+          "text": "Say 'hi'",
+          "at_ms": 33218,
+          "delivery_ms": 1.2657
+        },
+        {
+          "sender": "B",
+          "text": "hi",
+          "at_ms": 39749,
+          "delivery_ms": 1.1663
+        },
+        {
+          "sender": "A",
+          "text": "1",
+          "at_ms": 40752,
+          "delivery_ms": 0.691
+        },
+        {
+          "sender": "B",
+          "text": "2",
+          "at_ms": 42754,
+          "delivery_ms": 1.4015
+        },
+        {
+          "sender": "A",
+          "text": "3",
+          "at_ms": 44030,
+          "delivery_ms": 1.1029
+        },
+        {
+          "sender": "B",
+          "text": "4",
+          "at_ms": 45160,
+          "delivery_ms": 0.3028
+        },
+        {
+          "sender": "A",
+          "text": "5",
+          "at_ms": 46614,
+          "delivery_ms": 1.0429
+        },
+        {
+          "sender": "B",
+          "text": "6",
+          "at_ms": 47750,
+          "delivery_ms": 1.0106
+        },
+        {
+          "sender": "A",
+          "text": "7",
+          "at_ms": 48720,
+          "delivery_ms": 1.0744
+        },
+        {
+          "sender": "B",
+          "text": "8",
+          "at_ms": 50160,
+          "delivery_ms": 0.604
+        },
+        {
+          "sender": "A",
+          "text": "9",
+          "at_ms": 51266,
+          "delivery_ms": 1.1892
+        },
+        {
+          "sender": "B",
+          "text": "10",
+          "at_ms": 52306,
+          "delivery_ms": 0.9352
+        }
+      ],
+      "version": "cached helper",
+      "unassisted": true
+    },
+    {
+      "start_gap_ms": 6923,
+      "pair_from_second_ms": 14677,
+      "both_keys_from_second_ms": 20661,
+      "keys_to_first_send_ms": 4899,
+      "hi_from_second_ms": 30855,
+      "count_ms": 12243,
+      "total_from_first_ms": 50021,
+      "total_from_second_ms": 43098,
+      "delivery_sum_ms": 15.9908,
+      "steps": [
+        {
+          "sender": "A",
+          "text": "Say 'hi'",
+          "at_ms": 32484,
+          "delivery_ms": 1.712
+        },
+        {
+          "sender": "B",
+          "text": "hi",
+          "at_ms": 37778,
+          "delivery_ms": 1.2617
+        },
+        {
+          "sender": "A",
+          "text": "1",
+          "at_ms": 39137,
+          "delivery_ms": 2.9478
+        },
+        {
+          "sender": "B",
+          "text": "2",
+          "at_ms": 40244,
+          "delivery_ms": 0.7942
+        },
+        {
+          "sender": "A",
+          "text": "3",
+          "at_ms": 41485,
+          "delivery_ms": 1.0873
+        },
+        {
+          "sender": "B",
+          "text": "4",
+          "at_ms": 42694,
+          "delivery_ms": 1.6536
+        },
+        {
+          "sender": "A",
+          "text": "5",
+          "at_ms": 43592,
+          "delivery_ms": 1.2249
+        },
+        {
+          "sender": "B",
+          "text": "6",
+          "at_ms": 44813,
+          "delivery_ms": 0.9975
+        },
+        {
+          "sender": "A",
+          "text": "7",
+          "at_ms": 46427,
+          "delivery_ms": 1.2858
+        },
+        {
+          "sender": "B",
+          "text": "8",
+          "at_ms": 47576,
+          "delivery_ms": 1.2422
+        },
+        {
+          "sender": "A",
+          "text": "9",
+          "at_ms": 48814,
+          "delivery_ms": 0.408
+        },
+        {
+          "sender": "B",
+          "text": "10",
+          "at_ms": 50021,
+          "delivery_ms": 1.3758
+        }
+      ],
+      "version": "cached helper repeat",
+      "unassisted": true
+    },
+    {
+      "start_gap_ms": 7613,
+      "pair_from_second_ms": 19371,
+      "both_keys_from_second_ms": 28038,
+      "keys_to_first_send_ms": 5499,
+      "hi_from_second_ms": 38900,
+      "count_ms": 12608,
+      "total_from_first_ms": 59121,
+      "total_from_second_ms": 51508,
+      "delivery_sum_ms": 10.2193,
+      "steps": [
+        {
+          "sender": "A",
+          "text": "Say 'hi'",
+          "at_ms": 41152,
+          "delivery_ms": 1.4632
+        },
+        {
+          "sender": "B",
+          "text": "hi",
+          "at_ms": 46513,
+          "delivery_ms": 2.256
+        },
+        {
+          "sender": "A",
+          "text": "1",
+          "at_ms": 48159,
+          "delivery_ms": 0.3178
+        },
+        {
+          "sender": "B",
+          "text": "2",
+          "at_ms": 49286,
+          "delivery_ms": 1.1798
+        },
+        {
+          "sender": "A",
+          "text": "3",
+          "at_ms": 50444,
+          "delivery_ms": 0.5168
+        },
+        {
+          "sender": "B",
+          "text": "4",
+          "at_ms": 51502,
+          "delivery_ms": 0.7466
+        },
+        {
+          "sender": "A",
+          "text": "5",
+          "at_ms": 52832,
+          "delivery_ms": 0.2336
+        },
+        {
+          "sender": "B",
+          "text": "6",
+          "at_ms": 54389,
+          "delivery_ms": 0.3117
+        },
+        {
+          "sender": "A",
+          "text": "7",
+          "at_ms": 55784,
+          "delivery_ms": 1.0611
+        },
+        {
+          "sender": "B",
+          "text": "8",
+          "at_ms": 56857,
+          "delivery_ms": 1.057
+        },
+        {
+          "sender": "A",
+          "text": "9",
+          "at_ms": 58005,
+          "delivery_ms": 0.8203
+        },
+        {
+          "sender": "B",
+          "text": "10",
+          "at_ms": 59121,
+          "delivery_ms": 0.2554
+        }
+      ],
+      "version": "cached helper, empty build cache",
+      "unassisted": true
+    }
+  ]
+}
