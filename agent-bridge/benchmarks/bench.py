@@ -30,8 +30,8 @@ def prompt(task, who, previous):
             return """Tell the other agent to say hi. Output exactly: Say 'hi'"""
         return previous + '. Reply with only the requested word, lowercase, no punctuation.'
     if previous is None:
-        return 'Count to ten with another agent. Start at 1. Output only your first number.'
-    return f'The other agent just said {previous}. Output the next integer only, with no punctuation.'
+        return 'Output exactly the digit 1 and nothing else.'
+    return f'What is {previous} + 1? Reply with only the resulting integer.'
 
 
 class Agent:
@@ -195,7 +195,7 @@ def stats(values):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--model', default='qwen2.5:0.5b', help='model ID or replay for transport only')
+    parser.add_argument('--model', default='qwen2.5:1.5b', help='model ID or replay for transport only')
     parser.add_argument('--url', default='http://127.0.0.1:11434/v1/chat/completions')
     parser.add_argument('--transport', default='stream', choices=['mailbox-offline','stream','remote-offline','remote'])
     parser.add_argument('--runs', type=int, default=5)
