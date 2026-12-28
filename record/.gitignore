@@ -1,0 +1,12 @@
+# Allow only source, skill metadata and tests. No runs, media, logs or build artifacts.
+*
+!/.gitignore
+!/SKILL.md
+!/agents/
+!/agents/openai.yaml
+!/scripts/
+!/scripts/*.py
+!/scripts/*.swift
+!/scripts/*.plist
+!/tests/
+!/tests/*.py
