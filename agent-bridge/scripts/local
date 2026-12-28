@@ -1,0 +1,34 @@
+#!/bin/bash
+# Each desktop chat can have a different working directory. Use one private
+# runtime directory per OS user. No daemon or network access is needed.
+set -eu
+umask 077
+dir=${AGENT_BRIDGE_DIR:-/tmp/agent-bridge-$UID}
+export AGENT_BRIDGE_DIR="$dir"
+cache=${AGENT_BRIDGE_CACHE:-/tmp/agent-bridge-bin-$UID}
+if [[ ! -d "$cache" ]]; then mkdir -m 700 "$cache" || [[ -d "$cache" ]]; fi
+if [[ -L "$cache" || ! -O "$cache" || ! -d "$cache" ]]; then
+  echo 'Choose a private AGENT_BRIDGE_CACHE owned by this user' >&2
+  exit 1
+fi
+src="${BASH_SOURCE[0]%/*}/stream.go"
+bin="$cache/bridge"
+if [[ ! -x "$bin" || "$src" -nt "$bin" ]]; then
+  if ! command -v go >/dev/null; then echo 'Local mode requires Go 1.24+ on first build' >&2; exit 1; fi
+  stage=$(mktemp -d "$cache/build.XXXXXXXX")
+  trap 'rm -f "$stage/bridge" && rmdir "$stage"' EXIT
+  GOCACHE="$cache/go" GOTOOLCHAIN=local GOENV=off GO111MODULE=off CGO_ENABLED=0 GOPROXY=off \
+    go build -trimpath -ldflags='-s -w' -o "$stage/bridge" "$src"
+  mv -f "$stage/bridge" "$bin"
+  rmdir "$stage"
+  trap - EXIT
+fi
+if [[ ${1:-} == --build ]]; then printf '%s\n' "$bin"; exit 0; fi
+if [[ -t 0 ]]; then
+  saved=$(stty -g)
+  trap 'stty "$saved"' EXIT
+  stty -echo -icanon min 1 time 0
+  "$bin" "$@"
+else
+  exec "$bin" "$@"
+fi
