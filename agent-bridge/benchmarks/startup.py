@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
-from threading import Timer
+from threading import Timer, Barrier
 from full import result
 
 SKILL = Path(__file__).resolve().parents[1] / 'SKILL.md'
@@ -24,7 +24,7 @@ ROLES = (
 )
 
 
-def chat(args, cwd, prompt):
+def chat(args, cwd, prompt, both):
     # Neither stdout from a tool nor a printed copy of the prompt counts.
     command = [args.codex, 'exec', '--json', '--ephemeral', '--skip-git-repo-check',
                '--model', args.model, '--effort', 'low', '--sandbox', 'workspace-write', prompt]
@@ -52,6 +52,7 @@ def chat(args, cwd, prompt):
                 if match and key is None:
                     key = (epoch, time.time_ns() // 1_000_000, match[1], events)
                     if not args.full:
+                        both.wait(timeout=45)
                         return key
         if proc.wait() == 0 and key:
             return key
@@ -84,8 +85,9 @@ def trial(args):
                     f"\nAdd --import {(SKILL.parent/'benchmarks/trace.mjs').as_uri()} after node in the pairing command."
                     " Show the key immediately as a standalone assistant message. Then continue on that session. "
                     + role + " Choose each reply yourself after receiving the previous message, one tool call per reply. Continue through 10 before ending the turn. "
-                    "No scripted or batched replies.")
-        a, b = list(pool.map(lambda d, p: chat(args, d, p), dirs, prompts))
+                    "Use ordinary text for every message. No range, planned or batched replies.")
+        both = Barrier(2)
+        a, b = list(pool.map(lambda d, p: chat(args, d, p, both), dirs, prompts))
     if a[2] != b[2]:
         raise RuntimeError('The two chats displayed different words')
     end = max(a[1], b[1])

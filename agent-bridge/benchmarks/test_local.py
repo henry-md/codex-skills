@@ -115,6 +115,28 @@ class LocalTests(unittest.TestCase):
         for proc in a,b:
             self.assertEqual(proc.wait(timeout=3),0)
 
+    def test_live_channels_after_range_and_oversized_text(self):
+        a,b = [self.connect(w, '--live', '77') for w in 'AB']
+        self.assertEqual(self.read(a)['secret_word'], self.read(b)['secret_word'])
+        for val in ('a'*65536,'\n'*33000):
+            self.send(a,val)
+            self.assertTrue(self.read(a)['connected'])
+        reserved='\x1eagent-bridge/turn/1 {"id":"0123456789abcdef12345678","i":0,"line":"1","until":10}'
+        self.send(a,reserved)
+        self.assertEqual(self.read(b)['text'],reserved)
+        for start,stop,leader in [(1,10,a),(14,4,b)]:
+            leader.stdin.write((json.dumps(dict(range=[start,stop]))+'\n').encode())
+            leader.stdin.flush()
+            step=1 if start<stop else -1
+            for endpoint in a,b:
+                completed=self.read(endpoint)
+                self.assertEqual(completed['started_by'],'local' if endpoint is leader else 'peer')
+                self.assertEqual(completed['transcript'],list(map(str,range(start,stop+step,step))))
+            self.send(a, 'still here')
+            self.send(b, 'other direction')
+            self.assertEqual(self.read(b)['text'],'still here')
+            self.assertEqual(self.read(a)['text'],'other direction')
+
     def test_chat_launcher_errors(self):
         for args in [('remote', '1'),('local', 'no'),('77', '88')]:
             self.assertNotEqual(self.connect('A', *args).wait(timeout=3), 0)

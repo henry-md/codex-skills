@@ -31,6 +31,8 @@ def result(number, first, second, shown, word):
         if (sent['event'],received['event'],sent.get('text'),received.get('text')) != (
                 'send','receive',expected,expected):
             raise ValueError(f'bad delivery {i+1}, expected {expected!r}')
+        if any(entry.get('source','chat') != 'chat' for entry in (sent,received)):
+            raise ValueError('The live benchmark requires individually generated messages.')
         tx, rx = int(sent['ns']), int(received['ns'])
         if not last <= tx <= rx:
             raise ValueError('out of order')

@@ -1,0 +1,602 @@
+{
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "host": "fresh independent Codex agent threads on macOS, not desktop tabs",
+  "timing": "In strict and simplified_startup, events use monotonic ms since the final endpoint paired. Earlier live events start at the first send. Live runs with steps use ms since the first dispatch. Controller dispatch bounds include scheduling.",
+  "strict": {
+    "count_ms": 8.6918,
+    "events": [
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "1",
+        "send_ms": 15016.989458,
+        "receive_ms": 15018.932208
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "2",
+        "send_ms": 15019.152125,
+        "receive_ms": 15023.052458
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "3",
+        "send_ms": 15023.174792,
+        "receive_ms": 15023.9625
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "4",
+        "send_ms": 15024.08025,
+        "receive_ms": 15024.491167
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "5",
+        "send_ms": 15024.563083,
+        "receive_ms": 15024.754708
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "6",
+        "send_ms": 15024.799167,
+        "receive_ms": 15024.9525
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "7",
+        "send_ms": 15025.00025,
+        "receive_ms": 15025.158167
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "8",
+        "send_ms": 15025.214208,
+        "receive_ms": 15025.359917
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "9",
+        "send_ms": 15025.398958,
+        "receive_ms": 15025.523292
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "10",
+        "send_ms": 15025.556792,
+        "receive_ms": 15025.681292
+      },
+      {
+        "source": "chat",
+        "sender": "B",
+        "text": "Say 'hi'",
+        "send_ms": 24366.537042,
+        "receive_ms": 24367.532208
+      },
+      {
+        "source": "chat",
+        "sender": "A",
+        "text": "hi",
+        "send_ms": 25922.935458,
+        "receive_ms": 25923.994125
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "5",
+        "send_ms": 36417.118125,
+        "receive_ms": 36418.487583
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "6",
+        "send_ms": 36418.717042,
+        "receive_ms": 36419.334125
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "7",
+        "send_ms": 36419.503708,
+        "receive_ms": 36420.111333
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "8",
+        "send_ms": 36420.248667,
+        "receive_ms": 36420.655125
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "9",
+        "send_ms": 36420.783792,
+        "receive_ms": 36421.246583
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "10",
+        "send_ms": 36421.382125,
+        "receive_ms": 36421.930167
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "11",
+        "send_ms": 36422.047708,
+        "receive_ms": 36422.593167
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "12",
+        "send_ms": 36422.709958,
+        "receive_ms": 36423.200125
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "13",
+        "send_ms": 36423.321792,
+        "receive_ms": 36423.773625
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "14",
+        "send_ms": 36423.889792,
+        "receive_ms": 36424.274917
+      }
+    ],
+    "hi_ms": 1557.4571,
+    "reverse_ms": 7.1568,
+    "first_to_second_ms": 6256,
+    "from_second_to_pair_ms": 13270,
+    "from_second_to_both_keys_reported_by_ms": 21386,
+    "steering_to_last_delivery_upper_ms": [
+      6910,
+      7849,
+      5885
+    ],
+    "from_second_to_end_ms": 49694
+  },
+  "earlier_live_count": {
+    "count_ms": 13978.231,
+    "source": "individual model replies, before source tagging",
+    "events": [
+      {
+        "sender": "A",
+        "text": "1",
+        "send_ms": 0.0,
+        "receive_ms": 0.26446
+      },
+      {
+        "sender": "B",
+        "text": "2",
+        "send_ms": 4444.403,
+        "receive_ms": 4445.26912
+      },
+      {
+        "sender": "A",
+        "text": "3",
+        "send_ms": 5766.70867,
+        "receive_ms": 5767.40963
+      },
+      {
+        "sender": "B",
+        "text": "4",
+        "send_ms": 7155.58146,
+        "receive_ms": 7156.38279
+      },
+      {
+        "sender": "A",
+        "text": "5",
+        "send_ms": 8515.42271,
+        "receive_ms": 8517.17746
+      },
+      {
+        "sender": "B",
+        "text": "6",
+        "send_ms": 9707.8035,
+        "receive_ms": 9708.26458
+      },
+      {
+        "sender": "A",
+        "text": "7",
+        "send_ms": 10684.33575,
+        "receive_ms": 10685.126
+      },
+      {
+        "sender": "B",
+        "text": "8",
+        "send_ms": 11844.23275,
+        "receive_ms": 11845.23254
+      },
+      {
+        "sender": "A",
+        "text": "9",
+        "send_ms": 12846.60458,
+        "receive_ms": 12846.84146
+      },
+      {
+        "sender": "B",
+        "text": "10",
+        "send_ms": 13977.25479,
+        "receive_ms": 13978.23096
+      }
+    ]
+  },
+  "local_replay": {
+    "mode": "automatic, two local processes, no model",
+    "n": 200,
+    "both_done_ms": {
+      "min": 0.1885,
+      "p50": 0.31546,
+      "p95": 0.41908,
+      "max": 2.75983
+    }
+  },
+  "simplified_startup": {
+    "count_ms": 5.0617,
+    "events": [
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "1",
+        "send_ms": 15229.503166,
+        "receive_ms": 15230.748083
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "2",
+        "send_ms": 15230.845791,
+        "receive_ms": 15233.493041
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "3",
+        "send_ms": 15233.516791,
+        "receive_ms": 15233.679166
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "4",
+        "send_ms": 15233.701083,
+        "receive_ms": 15233.862791
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "5",
+        "send_ms": 15233.882375,
+        "receive_ms": 15233.954708
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "6",
+        "send_ms": 15233.96975,
+        "receive_ms": 15234.031625
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "7",
+        "send_ms": 15234.048375,
+        "receive_ms": 15234.129083
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "8",
+        "send_ms": 15234.152958,
+        "receive_ms": 15234.338458
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "9",
+        "send_ms": 15234.400833,
+        "receive_ms": 15234.483291
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "10",
+        "send_ms": 15234.503666,
+        "receive_ms": 15234.564916
+      },
+      {
+        "source": "chat",
+        "sender": "B",
+        "text": "Say 'hi'",
+        "send_ms": 25902.951375,
+        "receive_ms": 25903.359666
+      },
+      {
+        "source": "chat",
+        "sender": "A",
+        "text": "hi",
+        "send_ms": 27332.735083,
+        "receive_ms": 27333.069208
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "5",
+        "send_ms": 39200.7895,
+        "receive_ms": 39201.089291
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "6",
+        "send_ms": 39201.118041,
+        "receive_ms": 39201.220083
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "7",
+        "send_ms": 39201.236208,
+        "receive_ms": 39201.339125
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "8",
+        "send_ms": 39201.35575,
+        "receive_ms": 39201.469291
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "9",
+        "send_ms": 39201.49325,
+        "receive_ms": 39201.585708
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "10",
+        "send_ms": 39201.605583,
+        "receive_ms": 39201.674375
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "11",
+        "send_ms": 39201.687708,
+        "receive_ms": 39201.760708
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "12",
+        "send_ms": 39201.772,
+        "receive_ms": 39201.878958
+      },
+      {
+        "source": "numeric",
+        "sender": "B",
+        "text": "13",
+        "send_ms": 39201.892625,
+        "receive_ms": 39201.99125
+      },
+      {
+        "source": "numeric",
+        "sender": "A",
+        "text": "14",
+        "send_ms": 39202.003375,
+        "receive_ms": 39202.069083
+      }
+    ],
+    "hi_ms": 1430.1178,
+    "reverse_ms": 1.2796,
+    "first_to_second_ms": 5804,
+    "from_second_to_pair_ms": 15045,
+    "from_second_to_both_keys_reported_by_ms": 25476,
+    "steering_to_last_delivery_upper_ms": [
+      4804,
+      7375,
+      6097
+    ],
+    "from_second_to_end_ms": 54247
+  },
+  "live_after_manual_resume": {
+    "start_gap_ms": 6371,
+    "pair_from_second_ms": 13703,
+    "both_keys_from_second_ms": 22744,
+    "keys_to_first_send_ms": 20276,
+    "hi_from_second_ms": 45652,
+    "count_ms": 17519,
+    "total_from_first_ms": 69542,
+    "total_from_second_ms": 63171,
+    "delivery_sum_ms": 15.9496,
+    "steps": [
+      {
+        "sender": "A",
+        "text": "Say 'hi'",
+        "at_ms": 49393,
+        "delivery_ms": 2.3656
+      },
+      {
+        "sender": "B",
+        "text": "hi",
+        "at_ms": 52023,
+        "delivery_ms": 4.1363
+      },
+      {
+        "sender": "A",
+        "text": "1",
+        "at_ms": 53439,
+        "delivery_ms": 0.1901
+      },
+      {
+        "sender": "B",
+        "text": "2",
+        "at_ms": 56627,
+        "delivery_ms": 1.4861
+      },
+      {
+        "sender": "A",
+        "text": "3",
+        "at_ms": 58642,
+        "delivery_ms": 0.8335
+      },
+      {
+        "sender": "B",
+        "text": "4",
+        "at_ms": 59747,
+        "delivery_ms": 0.9952
+      },
+      {
+        "sender": "A",
+        "text": "5",
+        "at_ms": 61604,
+        "delivery_ms": 0.8942
+      },
+      {
+        "sender": "B",
+        "text": "6",
+        "at_ms": 63810,
+        "delivery_ms": 0.5655
+      },
+      {
+        "sender": "A",
+        "text": "7",
+        "at_ms": 65023,
+        "delivery_ms": 0.3585
+      },
+      {
+        "sender": "B",
+        "text": "8",
+        "at_ms": 66595,
+        "delivery_ms": 1.7485
+      },
+      {
+        "sender": "A",
+        "text": "9",
+        "at_ms": 67914,
+        "delivery_ms": 1.2594
+      },
+      {
+        "sender": "B",
+        "text": "10",
+        "at_ms": 69542,
+        "delivery_ms": 1.1167
+      }
+    ]
+  },
+  "slow_live": {
+    "start_gap_ms": 6474,
+    "pair_from_second_ms": 47690,
+    "both_keys_from_second_ms": 128104,
+    "keys_to_first_send_ms": 5752,
+    "hi_from_second_ms": 158082,
+    "count_ms": 159106,
+    "total_from_first_ms": 323662,
+    "total_from_second_ms": 317188,
+    "delivery_sum_ms": 4.8373,
+    "steps": [
+      {
+        "sender": "A",
+        "text": "Say 'hi'",
+        "at_ms": 140331,
+        "delivery_ms": 1.0178
+      },
+      {
+        "sender": "B",
+        "text": "hi",
+        "at_ms": 164556,
+        "delivery_ms": 0.8458
+      },
+      {
+        "sender": "A",
+        "text": "1",
+        "at_ms": 166291,
+        "delivery_ms": 0.2952
+      },
+      {
+        "sender": "B",
+        "text": "2",
+        "at_ms": 197168,
+        "delivery_ms": 0.2605
+      },
+      {
+        "sender": "A",
+        "text": "3",
+        "at_ms": 200660,
+        "delivery_ms": 0.287
+      },
+      {
+        "sender": "B",
+        "text": "4",
+        "at_ms": 228782,
+        "delivery_ms": 0.5917
+      },
+      {
+        "sender": "A",
+        "text": "5",
+        "at_ms": 231836,
+        "delivery_ms": 0.2609
+      },
+      {
+        "sender": "B",
+        "text": "6",
+        "at_ms": 260326,
+        "delivery_ms": 0.2796
+      },
+      {
+        "sender": "A",
+        "text": "7",
+        "at_ms": 263931,
+        "delivery_ms": 0.3277
+      },
+      {
+        "sender": "B",
+        "text": "8",
+        "at_ms": 291861,
+        "delivery_ms": 0.2166
+      },
+      {
+        "sender": "A",
+        "text": "9",
+        "at_ms": 295327,
+        "delivery_ms": 0.206
+      },
+      {
+        "sender": "B",
+        "text": "10",
+        "at_ms": 323662,
+        "delivery_ms": 0.2485
+      }
+    ]
+  },
+  "replay_with_speaker_checks": {
+    "mode": "automatic, two local processes, no model",
+    "n": 500,
+    "both_done_ms": {
+      "min": 0.20821,
+      "p50": 0.33217,
+      "p95": 0.43308,
+      "max": 1.77862
+    }
+  }
+}

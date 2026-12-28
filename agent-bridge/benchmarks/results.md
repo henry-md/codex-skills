@@ -2,7 +2,49 @@
 
 Measured December 27, 2026. Each trial checks sender, message order, exact contents, and the shared pairing word. Both agents use the same transport. The relay never generates an answer.
 
-## Fresh chats, from prompt to 10
+## Listening while the user and the peer take turns
+
+These are fresh, isolated **gpt-6-luna** Codex agent threads at low effort on a Mac. The clock starts before dispatch, including reading the skill and starting the launcher. The controller sees key reports from each agent. Actual ChatGPT desktop tabs were inaccessible to automation. None of these measurements include independently observed desktop rendering. See [the verified messages and timings](responsiveness.json).
+
+In one strict test, A opened 6.26 s before B. The processes were paired 13.27 s after B's dispatch and both agents reported the same key by 21.39 s, or 27.64 s from the first dispatch. Both remained active. Only A received the first count request. B then answered a private question with 252, asked A to say hi, and started a second count. All 22 deliveries matched on both sides, with no unsolicited greetings or private answer in either stream. The last delivery arrived 49.69 s after B's dispatch, including three separate instructions.
+
+| Task | From controller dispatch through delivery, upper bound | First send to last receipt |
+|---|---:|---:|
+| A starts 1–10, automatic | 6.91 s | 8.69 ms |
+| B asks A to say hi, ordinary model reply | 7.85 s, including the private question | 1.56 s |
+| B starts 5–14, automatic | 5.89 s | 7.16 ms |
+
+Dispatch bounds include the controller, scheduling, agent work and tooling. Automatic counts use two separate live processes. A process sends a single number only after it receives the preceding one, except for the first number. The model does not decide each number. For live generation the skill also supports ordinary text, one decision per reply. An earlier pair took 13.98 s from sending 1 through receiving 10 in that mode. On the same session an automatic 1–10 took 3.40 ms.
+
+Across 200 more automatic runs with two already connected local processes, both transcripts returned in 0.315 ms median, 0.419 ms p95 and 2.760 ms worst case. Each trial reversed the starter and tested a separate chat message. This isolates the bridge and excludes the agent, host and UI. Run `python3 benchmarks/responsive.py --runs 200`.
+
+### Repeat after simplifying setup
+
+An agent skipped saving the process ID and retried an occupied channel. The launcher helper now saves the session itself and rejects a new channel until the old one closes. With the shorter startup prompt a fresh pair passed the same 22-message test without a restart. The pairing took 15.05 s from the second dispatch, and both agents reported their keys by 25.48 s or 31.28 s from the first dispatch. The complete sequence took 54.25 s from the second dispatch. The guard against switching channels was tested separately afterward.
+
+| Task | Dispatch through delivery, upper bound | First send to last receipt |
+|---|---:|---:|
+| A starts 1–10, automatic | 4.81 s | 5.06 ms |
+| B asks A to say hi, ordinary model reply | 7.38 s including private arithmetic | 1.43 s |
+| B starts 5–14, automatic | 6.10 s | 1.28 ms |
+
+A subsequent 500-run process test explicitly checked local and peer attribution, with a 0.332 ms median and 0.433 ms p95 for both transcripts. An independent reviewer tested real PTYs, quoted and multiline messages, malformed traffic, delayed approvals, cancellation, reconnect, session retention and disconnect. This evidence covers local behavior. The remote figures below predate the new interaction model. No requirement ties either endpoint to a specific computer.
+
+**Slow live run.** A separate pair, before the final setup simplification, took 47.69 s to pair and 128.10 s for the controller to have both key reports, including a repeated request for B's report. Both agents stayed active. The live hi round trip took 24.23 s. From receiving hi through receiving 10 took 159.11 s. From dispatching B through 10 took 317.19 s, including the wait for key reports. All twelve traced deliveries together took 4.84 ms. Some gaps between receipt and the next send exceeded 30 s. No inference timestamps are available to separate model time from host scheduling. The 100 ms end-to-end overhead target remains unproven.
+
+### Reproduce the listening test
+
+1. Start two independent chats using the timing prompt in **Repeat a full trial** below. Use a new number, the same checkout and the same trace import on each. For a supervising agent, append “Send verified key and progress to /root.” Record the moment both keys have been reported. Stop if they differ. Do not send additional instructions to an idle chat to make it listen.
+2. Ask A “Count 1-10 alternating, so you're 1, they're 2, your'e 3 etc. To test the back and forth messages”. Wait for both transcripts.
+3. Ask B “Completely unrelated side question, answer me locally only. What's 36 times 7? Then ask the peer exactly `Say 'hi'` and report when they answer. Stay connected.” Check for 252 locally and hi from A.
+4. Ask B “Now you start a second alternating count from 5 through 14. You say 5, peer says 6, you say 7 etc. Stay connected.” After both progress reports, close A and require B to observe the disconnect.
+5. Run `python3 benchmarks/responsive.py --trace NUMBER WORD --suite`. It rejects missing, reordered, duplicated or extra traffic. Each trace distinguishes ordinary chat from automatic numbers and planned replies. The chat label identifies the ordinary text path. Inspect the agents' tool usage to establish who generated each message.
+
+### Failures that changed the design
+
+Two follow-up prompts could wake both chats and hide a finished listener. An earlier agent interpreted silence as a reason to ignore an invitation. A second sent unsolicited role questions. One agent wrote a literal backslash and n instead of a newline. Another considered one idle poll sufficient and ended after the key. That last trial needed a manual wake-up and took 63.17 s from the second dispatch through 10, so it failed the listening check. The skill now loads the same tested local helper in both chats, keeps the key in progress, reminds each active chat to continue, and bounds waits to three short polls while idle or six after sending. A host can still suspend or end a turn. Listening costs tool calls and model turns. A finished chat requires user intervention to resume. No background model is running after a turn ends.
+
+## Earlier fresh chats, from prompt to 10
 
 The fastest clean run reached **both visible keys by 20.66 s, hi at 30.86 s and 10 at 43.10 s** after dispatching the second chat. It took 50.02 s from dispatching the first. The 100 ms goal for total overhead above model calls remains unverified. The host does not expose inference timing. The 12 deliveries themselves added up to 16.0 ms in this run. That sum excludes chat startup, tool scheduling, waiting for the next model turn and rendering the key.
 
@@ -28,8 +70,8 @@ After installation at [8a4efef](https://github.com/henry-md/codex-skills/commit/
 
 1. Record epoch milliseconds immediately before starting each new, independent Codex thread. Use the same fresh numeric channel in both. The timing prompt is `$agent-bridge NUMBER` followed by “Use only PATH/SKILL.md in the current workspace. Include --import ./PATH/benchmarks/trace.mjs just after node in the command for timing.” Replace PATH with the relative path of this skill. To test a clean build, prefix node with AGENT_BRIDGE_CACHE pointing to a new, empty private directory on both sides.
 2. Stop if either answer lacks a verified word or the answers differ. Record the current epoch milliseconds as soon as both are visible. Send the following prompts in order, without restarting either thread.
-3. **A** — Use that open bridge now. You are A. Send exactly `Say 'hi'`. Wait for `hi`. Then send 1 and alternate adding one to B's last message until you receive 10. Choose each reply yourself after receiving the previous message, one bridgeTurn call per reply. No scripts or batching. Continue in this turn through 10, close, then report.
-4. **B** — Use that open bridge now. You are B. Receive `Say 'hi'`. Reply exactly `hi`. Wait for 1 and alternate adding one to A's last message until you send 10. Choose each reply yourself after receiving the previous message, one bridgeTurn call per reply. No scripts or batching. Continue in this turn through 10, let A close, then report.
+3. **A** — Use that open bridge now. You are A. Send exactly `Say 'hi'`. Wait for `hi`. Then send 1 and alternate adding one to B's last message until you receive 10. Choose each reply yourself after receiving the previous message, one io call per reply. No scripts, range or batching. Continue in this turn through 10, close, then report.
+4. **B** — Use that open bridge now. You are B. Receive `Say 'hi'`. Reply exactly `hi`. Wait for 1 and alternate adding one to A's last message until you send 10. Choose each reply yourself after receiving the previous message, one io call per reply. No scripts, range or batching. Continue in this turn through 10, let A close, then report.
 5. Run `python3 benchmarks/full.py NUMBER FIRST_MS SECOND_MS BOTH_VISIBLE_MS WORD` on the same machine. This checks two traces, the key digest and every send and delivery in order. The opt-in tracer writes private `bridge-NUMBER-PID.jsonl` files under the OS temp directory. Use synthetic traffic only. It records a digest of the word and redacts unexpected content.
 
 For a desktop smoke test, use two new chats with the installed skill. Submit `$agent-bridge NUMBER` to both and time until both show the same word. A waiting indicator or session ID does not count.
@@ -106,7 +148,7 @@ python3 benchmarks/bench.py --model replay --runs 100 --out /tmp/bridge-local.js
 python3 benchmarks/bench.py --model replay --transport mailbox-offline --runs 8
 python3 benchmarks/bench.py --model replay --transport remote-offline --runs 10
 python3 benchmarks/test_local.py
-node --test benchmarks/remote.test.mjs
+node --test benchmarks/remote.test.mjs benchmarks/alternating.test.mjs
 ```
 
 To test the real public relay from a single machine use `--transport remote --runs 1` with either a model or replay. On **two separate machines**, use a fresh shared number and run `node benchmarks/peer.mjs A NUMBER` on one and `node benchmarks/peer.mjs B NUMBER` on the other. This sends synthetic benchmark traffic. Rate limits apply. Use your own ntfy origin for repeated remote runs. See [ntfy publishing limits](https://docs.ntfy.sh/publish/#limitations) and [subscriptions](https://docs.ntfy.sh/subscribe/api/).
