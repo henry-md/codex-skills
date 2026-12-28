@@ -7,17 +7,13 @@ description: Pair two chats by number, show the matching key and keep listening 
 
 **Stay in this turn until stopped or disconnected.** A key is a progress update. A final answer would stop listening.
 
-Run this once. Replace DIR with this skill's directory and N with the exact channel digits. For an explicit route put local or remote before N. Without digits, omit N and show the generated channel first. Skip setup checks.
+Copy this block exactly once, replacing DIR with this skill’s directory and N with the exact channel digits. For explicit local or remote, insert that word before N. With no digits omit N and show the generated channel first. The helper opens and saves the session. Never launch a second process or combine the file read with the launcher.
 
 ```js
-const dir="DIR/scripts"
-const [h,r]=await Promise.all([
-  tools.exec_command({cmd:`cat "${dir}/io.js"`}),
-  tools.exec_command({cmd:`node "${dir}/connect.mjs" --live N`,tty:true,yield_time_ms:250})
-])
+const h=await tools.exec_command({cmd:'cat "DIR/scripts/io.js"'})
 if(h.exit_code!==0) throw Error(h.output)
 store("io",h.output)
-await eval(h.output)(undefined,r)
+await eval(h.output)(undefined,'node "DIR/scripts/connect.mjs" --live N')
 ```
 
 Show `Secret word: VALUE` from verified `secret_word` as a **progress message**, never a final answer. Immediately start listening. Process every returned line, including messages arriving while you send.
