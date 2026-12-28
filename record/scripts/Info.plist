@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.codex.record</string>
+<key>CFBundleName</key><string>Call Recorder</string>
+<key>NSMicrophoneUsageDescription</key><string>Capture your voice and keep a backup during microphone changes.</string>
+<key>NSScreenCaptureUsageDescription</key><string>Record the main display and system audio for your call.</string>
+</dict></plist>
