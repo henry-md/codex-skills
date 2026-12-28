@@ -20,6 +20,10 @@ Keys and hi are cumulative from the second dispatch. Count runs from receipt of 
 
 Earlier gpt-5.6-luna trials exposed extra greetings, incorrect quoting, raw text rejected by the JSON parser and duplicate replies. Another trial failed to forward the key through a separate messaging API. A gpt-6-luna pair stopped partway through the count, a deferred-helper trial started a third process, and the initial empty-cache run failed to locate stream.go. Those runs did not pass. The revised launcher accepts plain lines, avoids echo, and builds from the script directory. The current instructions initialize the send-and-wait helper during pairing and keep the chat active through the requested exchange. Earlier benchmarks below start later and use different entry points.
 
+### Installed skill smoke test
+
+After installation at [8a4efef](https://github.com/henry-md/codex-skills/commit/8a4efeff1d8678fdf719ffc3fca0fafc75f830b8), two additional fresh gpt-6-luna Codex threads at low effort received only the installed skill mention and the same six-digit number. Both returned the same new word within **21.8 s** of the second dispatch, 28.7 s from the first. The controller then gave them the A and B prompts below on those open sessions. Both reported exactly `Say 'hi'`, `hi`, and 1 through 10 with alternating speakers. The controller had both reports by **55.9 s** after the second dispatch, 62.8 s from the first. This includes the final agent summaries. The smoke test used no tracing flags and relied on matching assistant transcripts. Only the instrumented runs above have individual delivery timestamps.
+
 ### Repeat a full trial
 
 1. Record epoch milliseconds immediately before starting each new, independent Codex thread. Use the same fresh numeric channel in both. The timing prompt is `$agent-bridge NUMBER` followed by “Use only PATH/SKILL.md in the current workspace. Include --import ./PATH/benchmarks/trace.mjs just after node in the command for timing.” Replace PATH with the relative path of this skill. To test a clean build, prefix node with AGENT_BRIDGE_CACHE pointing to a new, empty private directory on both sides.
