@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 // One entry point for agent chats. Pick a verified pair and keep that exact
 // process alive. No chat text is forwarded to an unselected transport.
+import {alternating,escapeChat} from './alternating.mjs';
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 const args = process.argv.slice(2);
+const live = args[0] === '--live';
+if (live) args.shift();
 const mode = ['local','remote'].includes(args[0]) ? args.shift() : 'auto';
 const number = args.shift();
 if (args.length || (number !== undefined && !/^\d{1,64}$/.test(number))) {
-  console.error('usage: node connect.mjs [local|remote] [NUMBER]');
+  console.error('usage: node connect.mjs [--live] [local|remote] [NUMBER]');
   process.exit(2);
 }
 const here = fileURLToPath(new URL('.',import.meta.url));
@@ -23,12 +26,15 @@ if (!canRemote && !canLocal) {
 
 const channel = number ?? BigInt('0x'+randomBytes(16).toString('hex')).toString();
 const running = new Set(), errors = [];
-let selected, remoteTimer, stopping = false;
+let selected, selectedRoute, remoteTimer, stopping = false;
 const print = obj => process.stdout.write(JSON.stringify(obj)+'\n');
 
+const series = alternating(text => selected.stdin.write(JSON.stringify({text})+'\n'), print, 60000,
+  {acceptRange:live,remote:()=>selectedRoute==='remote'});
 function stop(status) {
   if (stopping) return;
   stopping = true;
+  series.end();
   clearTimeout(remoteTimer);
   for (const child of running) child.kill();
   input.close();
@@ -53,12 +59,14 @@ function launch(route) {
     if (!selected) {
       if (packet.verified!==true || !packet.secret_word || !packet.peer) return;
       selected=child;
+      selectedRoute=route;
       clearTimeout(remoteTimer);
       for (const other of running) if (child!==other) other.kill();
       print({...packet,route});
       return;
     }
-    print(packet);
+    if (packet.disconnected) series.end('Disconnected');
+    if (!series.incoming(packet)) print(packet);
   });
   child.on('close', status => {
     running.delete(child);
@@ -105,8 +113,14 @@ input.on('line', line => {
   if (line.trimStart().startsWith('{')) {
     try { frame=JSON.parse(line); } catch {}
   }
-  if (frame?.close!==true && typeof frame?.text!=='string') frame={text:line};
-  selected.stdin.write(JSON.stringify(frame)+'\n');
+  if (frame && typeof frame==='object' && series.input(frame)) return;
+  const payload=JSON.stringify(frame?.close===true ? {close:true} :
+    {text:escapeChat(typeof frame?.text==='string' ? frame.text : line)});
+  if (Buffer.byteLength(payload)>=65536) {
+    print({error:'Message too large. Use a JSON line under 64 KiB.',connected:true});
+    return;
+  }
+  selected.stdin.write(payload+'\n');
 });
 input.on('close', () => {
   if (selected && !stopping) selected.stdin.end();
